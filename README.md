@@ -5,7 +5,7 @@ Full-screen photo slideshow for Harry's 18th, made for an iPad. Static site on G
 ## On the iPad
 1. Open the site in Safari, tap **Share → Add to Home Screen**, then open it from the home-screen icon. That gives you true full screen with no browser bars.
 2. Tap **Tap to start**. The screen stays awake while it runs.
-3. Tap the middle to pause or resume. Tap the left or right edge, or swipe, to go back or forward. It loops forever.
+3. Swipe left or right to move between photos. Tap once to show small controls (back to start, previous, pause/play, next); they fade away on their own. It loops forever.
 4. To change the time per photo, add `?t=10` to the address for 10 seconds (the default is 7).
 
 ## Changing photos

@@ -20,7 +20,8 @@
   const intro = document.getElementById('intro');
   const startBtn = document.getElementById('start');
   const statusEl = document.getElementById('status');
-  const hud = document.getElementById('hud');
+  const controls = document.getElementById('controls');
+  const countEl = document.getElementById('count');
   const progress = document.getElementById('progress');
   const bar = document.getElementById('bar');
 
@@ -176,6 +177,7 @@
       }
     }
     bar.style.width = (slides.length > 1 ? (i / (slides.length - 1)) * 100 : 100) + '%';
+    countEl.textContent = (i + 1) + ' / ' + slides.length;
     preloadAround(i);
 
     if (s.type === 'video') {
@@ -235,28 +237,46 @@
       if (cur) cur.classList.add('paused');
       if (s && s.type === 'video') videoEl.pause();
       pauseMusic();
-      flash('❚❚  Paused');
     } else {
       if (cur) cur.classList.remove('paused');
       if (s && s.type === 'video') { playVideo(seq); } else { schedule(Math.max(1500, slideLeft)); resumeMusic(); }
-      flash('▶  Playing');
     }
+    controls.classList.toggle('is-paused', paused);
   }
 
-  let hudTimer = null;
-  function flash(text) {
-    hud.textContent = text + '   ·   ' + (index + 1) + ' / ' + slides.length;
-    hud.classList.add('show');
+  // Controls stay hidden; a tap reveals them and they fade away again on their own.
+  // While paused they stay up, so it is obvious how to carry on.
+  let controlsTimer = null;
+  function showControls() {
+    controls.classList.add('show');
     progress.classList.add('show');
-    clearTimeout(hudTimer);
-    hudTimer = setTimeout(() => { hud.classList.remove('show'); progress.classList.remove('show'); }, 1800);
+    clearTimeout(controlsTimer);
+    controlsTimer = setTimeout(hideControls, 3500);
+  }
+  function hideControls() {
+    clearTimeout(controlsTimer);
+    if (paused) return;
+    controls.classList.remove('show');
+    progress.classList.remove('show');
   }
 
-  function next() { go(index + 1); flash('›'); }
-  function prev() { go(index - 1); flash('‹'); }
+  function next() { go(index + 1); }
+  function prev() { go(index - 1); }
 
+  controls.addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const act = btn.dataset.act;
+    if (act === 'prev') prev();
+    else if (act === 'next') next();
+    else if (act === 'restart') go(0);
+    else if (act === 'toggle') setPaused(!paused);
+    showControls();
+  });
+
+  // Swipe left/right anywhere to move; a plain tap shows or hides the controls.
   let down = null;
-  stage.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, t: Date.now() }; });
+  stage.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
   stage.addEventListener('pointerup', e => {
     if (!down || !started) return;
     const dx = e.clientX - down.x;
@@ -264,17 +284,14 @@
     down = null;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { dx < 0 ? next() : prev(); return; }
     if (Math.abs(dx) > 20 || Math.abs(dy) > 20) return;
-    const w = window.innerWidth;
-    if (e.clientX < w * 0.2) prev();
-    else if (e.clientX > w * 0.8) next();
-    else setPaused(!paused);
+    if (controls.classList.contains('show') && !paused) hideControls(); else showControls();
   });
 
   document.addEventListener('keydown', e => {
     if (!started) { if (e.key === 'Enter' || e.key === ' ') start(); return; }
     if (e.key === 'ArrowRight') next();
     else if (e.key === 'ArrowLeft') prev();
-    else if (e.key === ' ') { e.preventDefault(); setPaused(!paused); }
+    else if (e.key === ' ') { e.preventDefault(); setPaused(!paused); showControls(); }
     else if (e.key === 'f') fullscreen();
   });
 

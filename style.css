@@ -50,7 +50,8 @@ html, body {
   will-change: transform;
   transform-origin: var(--ox, 50%) var(--oy, 50%);
 }
-.slide.in .media.kb { animation: kenburns var(--life, 9s) linear forwards; }
+/* runs for the slide's whole life, including while it fades out, so it never snaps back */
+.slide .media.kb { animation: kenburns var(--life, 9s) linear forwards; }
 .slide.paused .media.kb { animation-play-state: paused; }
 
 @keyframes kenburns {
@@ -174,25 +175,51 @@ html, body {
   min-height: 1.2em;
 }
 
-/* ---------- HUD ---------- */
-#hud {
+/* ---------- controls: hidden until you tap ---------- */
+#controls {
   position: fixed;
   left: 50%;
-  top: 50%;
+  bottom: max(28px, calc(env(safe-area-inset-bottom) + 16px));
   z-index: 5;
-  transform: translate(-50%, -50%) scale(.9);
-  padding: .55em 1.3em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
   border-radius: 999px;
-  background: rgba(0,0,0,.55);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  background: rgba(0,0,0,.35);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
   font-family: -apple-system, system-ui, sans-serif;
-  font-size: 20px;
+  color: rgba(255,255,255,.9);
   opacity: 0;
+  transform: translate(-50%, 10px);
   pointer-events: none;
-  transition: opacity 300ms ease, transform 300ms ease;
+  transition: opacity 350ms ease, transform 350ms ease;
 }
-#hud.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+#controls.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+#controls button {
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+#controls button:active { background: rgba(255,255,255,.15); }
+#controls svg { width: 24px; height: 24px; fill: currentColor; }
+#controls .count {
+  min-width: 64px;
+  text-align: center;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  opacity: .7;
+}
+#controls .play { display: none; }
+#controls.is-paused .play { display: block; }
+#controls.is-paused .pause { display: none; }
 
 #progress {
   position: fixed;

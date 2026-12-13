@@ -27,7 +27,22 @@
   </div>
 </section>
 
-<div id="hud" aria-hidden="true"></div>
+<nav id="controls" aria-label="Slideshow controls">
+  <button type="button" data-act="restart" aria-label="Back to the start">
+    <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9.5 12l8.5 6V6z"/></svg>
+  </button>
+  <button type="button" data-act="prev" aria-label="Previous photo">
+    <svg viewBox="0 0 24 24"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg>
+  </button>
+  <button type="button" data-act="toggle" aria-label="Pause or play">
+    <svg class="pause" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+    <svg class="play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+  </button>
+  <button type="button" data-act="next" aria-label="Next photo">
+    <svg viewBox="0 0 24 24"><path d="M8.6 7.4 10 6l6 6-6 6-1.4-1.4 4.6-4.6z"/></svg>
+  </button>
+  <span class="count" id="count"></span>
+</nav>
 <div id="progress"><div id="bar"></div></div>
 
 <script src="app.js"></script>
