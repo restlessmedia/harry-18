@@ -201,6 +201,11 @@
     videoEl.onended = () => { if (token === seq) go(index + 1); };
     videoEl.onerror = () => { if (token === seq) go(index + 1); };
     if (paused) return;
+    // watchdog: if the video stalls and never fires 'ended', move on anyway so the loop never stops
+    clearTimeout(timer);
+    const left = isFinite(videoEl.duration) && videoEl.duration > 0
+      ? (videoEl.duration - videoEl.currentTime) * 1000 + 4000 : 60000;
+    timer = setTimeout(() => { if (token === seq) go(index + 1); }, left);
     videoEl.muted = false;
     const p = videoEl.play();
     if (p && p.catch) {
