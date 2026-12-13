@@ -1,0 +1,37 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      # Rebuild the photo list from whatever is in photos/ and music/,
+      # so files added or removed on github.com show up without running anything locally.
+      - run: python3 tools/build_manifest.py
+      - name: Stage site
+        run: |
+          mkdir _site
+          cp -r index.html app.js style.css manifest.json site.webmanifest icon.png robots.txt .nojekyll photos music _site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
